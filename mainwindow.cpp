@@ -20,7 +20,9 @@ MainWindow::MainWindow(QWidget *parent)
     ui->player->setFlow(QListView::LeftToRight); //карты будут выходить слева направо
     ui->dealler->setIconSize(QSize(200, 200));
     ui->player->setIconSize(QSize(200, 200));
-    game();
+    ui->card_button->setToolTip("Взять карту");
+    ui->play_button->setToolTip("Начать игру или сделать ставку");
+    //game();
 }
 
 MainWindow::~MainWindow() //всем привет сейчас будем писать блек джек
@@ -54,7 +56,6 @@ void MainWindow::make_vector()
 
 void MainWindow::game()
 {
-    //while(true){
     ui->player->clear();
     ui->dealler->clear();
     dealler_score = 0;
@@ -86,7 +87,9 @@ void MainWindow::game()
 
             //мы выдали карты, теперь надо дать возможность игроку добрать карт или начать игру
         }
-    //}
+        else{
+            this->close();
+        }
 }
 
 void MainWindow::add_player_card()
@@ -138,31 +141,33 @@ void MainWindow::on_card_button_clicked()
 
 void MainWindow::on_play_button_clicked() //тут откроем карту диллера и добавим ему, если недостет до 17
 {
-    std::string p = iter->path;
-    QString path = QString::fromStdString(p);
-    dealler_back->setIcon(QIcon(path));
-    dealler_score += iter->val;
-    if(iter->val == 11){
-        dealler_ace_count++;
-    }
-    if(dealler_score > 21 && dealler_ace_count > 0){
-        dealler_ace_count--;
-        dealler_score -= 10;
-    }
-    iter++; //обновили счет диллера
-    //теперь проверка он меньше 17?
-    while(dealler_score < 17){
-        add_dealler_card();
-    }
-    //теперь подводим результаты
-    if(dealler_score > 21 || player_score > dealler_score){
-        QMessageBox::information(this, "Победа", "Вы выигарли " + QString::number(bet * 2));
-    }
-    else if (player_score == dealler_score){
-        QMessageBox::information(this, "Ничья", "Ничья");
-    }
-    else{
-        QMessageBox::warning(this, "Поражение", "Вы проиграли");
+    if(ui->player->count()!=0 && ui->dealler->count()!=0){
+        std::string p = iter->path;
+        QString path = QString::fromStdString(p);
+        dealler_back->setIcon(QIcon(path));
+        dealler_score += iter->val;
+        if(iter->val == 11){
+            dealler_ace_count++;
+        }
+        if(dealler_score > 21 && dealler_ace_count > 0){
+            dealler_ace_count--;
+            dealler_score -= 10;
+        }
+        iter++; //обновили счет диллера
+        //теперь проверка он меньше 17?
+        while(dealler_score < 17){
+            add_dealler_card();
+        }
+        //теперь подводим результаты
+        if(dealler_score > 21 || player_score > dealler_score){
+            QMessageBox::information(this, "Победа", "Вы выигарли " + QString::number(bet * 2));
+        }
+        else if (player_score == dealler_score){
+            QMessageBox::information(this, "Ничья", "Ничья");
+        }
+        else{
+            QMessageBox::warning(this, "Поражение", "Вы проиграли");
+        }
     }
     game();
 }
@@ -195,5 +200,3 @@ void MainWindow::on_play_button_clicked() //тут откроем карту д�
 //     ui->dealler->addItem(item);
 //     iter++;
 // }
-
-
